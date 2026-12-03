@@ -9,6 +9,13 @@ if [ -z "${HTTP_FORWARDED_COUNT+set}" ]; then
     export HTTP_FORWARDED_COUNT=1
 fi
 
+if [ -z "${METEOR_REACTIVITY_ORDER+set}" ]; then
+    # Disable Change Streams until Meteor ships a fix for clusters whose `ping`
+    # replies omit `operationTime` (e.g. MongoDB Atlas Flex/shared tiers), which
+    # can leave DDP write fences hanging indefinitely (meteor/meteor#14872).
+    export METEOR_REACTIVITY_ORDER=oplog,polling
+fi
+
 if [ -z "${CLUSTER_WORKERS_COUNT+set}" ]; then
     # Each Node.js worker process has ~150MB of fixed overhead (V8 engine,
     # compiled code, native modules) on top of the ~130MB JS heap. Only
